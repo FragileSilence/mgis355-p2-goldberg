@@ -45,6 +45,7 @@ def prediction_view(model, report, player_data):
     bounds = report["numeric_ranges"]
     profiles = player_data["profiles"]
     names = sorted(profiles, key=str.casefold)
+    known_handles = {name.casefold(): name for name in categories["player"]}
     manual = "Manual entry"
     choices = [*names, manual]
 
@@ -97,8 +98,9 @@ def prediction_view(model, report, player_data):
             st.caption("Select Estimate outcome after changing the matchup or stats.")
 
     if submitted or player_changed or "forecast_result" not in st.session_state:
+        player_feature = known_handles.get(player.casefold(), "")
         inputs = {
-            "map": game_map, "opponent": opponent, "best_of": best_of,
+            "player": player_feature, "map": game_map, "opponent": opponent, "best_of": best_of,
             HISTORY_RATE: qualifying_maps / 10, **stats,
         }
         row = pd.DataFrame([inputs], columns=report["features"])
@@ -118,6 +120,8 @@ def prediction_view(model, report, player_data):
             st.subheader("Desk recommendation")
             summary = " | ".join(value for value in (player, result["team"]) if value)
             st.text(summary)
+            if not case["player"]:
+                st.caption("No matching training handle. The estimate uses matchup and recent stats.")
             st.metric("Estimated chance of even or positive K/D", f"{probability:.1%}")
             if probability >= cutoff:
                 st.success("Make the prediction")
@@ -205,6 +209,7 @@ def limits_view(report):
         "may change how useful those past maps are for the upcoming match. The forecast is for even or positive K/D on one map."
     )
     with st.expander("Training input ranges"):
+        st.write(f"Players: {len(report['categorical_values']['player'])} public handles in the training data.")
         st.write("Maps: " + ", ".join(report["categorical_values"]["map"]))
         st.write("Series lengths: " + ", ".join(f"best of {value}" for value in report["categorical_values"]["best_of"]))
         st.write(f"Opponents: {len(report['categorical_values']['opponent'])} teams in the selection menu.")
