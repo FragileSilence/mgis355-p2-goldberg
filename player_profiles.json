@@ -1,0 +1,337 @@
+{
+  "data_through": "2026-11-07",
+  "attribution": "Maxim (ektarr), Counter-Strike Pro Matches (CC BY-SA 4.0)",
+  "source": "https://www.kaggle.com/datasets/ektarr/counter-strike-pro-matches",
+  "profiles": {
+    "Aleksib": {
+      "team": "Natus Vincere",
+      "latest_map_date": "2026-11-07",
+      "stats": {
+        "history_positive_rate_last10": 0.2,
+        "history_mean_kd_difference_last10": -2.6,
+        "history_sd_kd_difference_last10": 5.161395,
+        "history_mean_adr_last10": 67.13,
+        "history_mean_kast_pct_last10": 75.7
+      }
+    },
+    "FalleN": {
+      "team": "FURIA Esports",
+      "latest_map_date": "2026-11-06",
+      "stats": {
+        "history_positive_rate_last10": 0.2,
+        "history_mean_kd_difference_last10": -5.4,
+        "history_sd_kd_difference_last10": 5.043808,
+        "history_mean_adr_last10": 64.15,
+        "history_mean_kast_pct_last10": 65.74
+      }
+    },
+    "KSCERATO": {
+      "team": "FURIA Esports",
+      "latest_map_date": "2026-11-06",
+      "stats": {
+        "history_positive_rate_last10": 0.6,
+        "history_mean_kd_difference_last10": 0.8,
+        "history_sd_kd_difference_last10": 5.912698,
+        "history_mean_adr_last10": 75.65,
+        "history_mean_kast_pct_last10": 74.6
+      }
+    },
+    "NiKo": {
+      "team": "Team Falcons",
+      "latest_map_date": "2026-11-04",
+      "stats": {
+        "history_positive_rate_last10": 0.6,
+        "history_mean_kd_difference_last10": 0.1,
+        "history_sd_kd_difference_last10": 5.467175,
+        "history_mean_adr_last10": 72.64,
+        "history_mean_kast_pct_last10": 74.12
+      }
+    },
+    "PR": {
+      "team": "MOUZ",
+      "latest_map_date": "2026-11-07",
+      "stats": {
+        "history_positive_rate_last10": 0.8,
+        "history_mean_kd_difference_last10": 3.9,
+        "history_sd_kd_difference_last10": 5.629387,
+        "history_mean_adr_last10": 75.23,
+        "history_mean_kast_pct_last10": 80.2
+      }
+    },
+    "Spinx": {
+      "team": "MOUZ",
+      "latest_map_date": "2026-11-07",
+      "stats": {
+        "history_positive_rate_last10": 0.7,
+        "history_mean_kd_difference_last10": 4.3,
+        "history_sd_kd_difference_last10": 5.814637,
+        "history_mean_adr_last10": 85.47,
+        "history_mean_kast_pct_last10": 84.08
+      }
+    },
+    "TeSeS": {
+      "team": "Team Falcons",
+      "latest_map_date": "2026-11-04",
+      "stats": {
+        "history_positive_rate_last10": 0.2,
+        "history_mean_kd_difference_last10": -4.1,
+        "history_sd_kd_difference_last10": 6.905795,
+        "history_mean_adr_last10": 62.82,
+        "history_mean_kast_pct_last10": 67.31
+      }
+    },
+    "YEKINDAR": {
+      "team": "FURIA Esports",
+      "latest_map_date": "2026-11-06",
+      "stats": {
+        "history_positive_rate_last10": 0.5,
+        "history_mean_kd_difference_last10": -1.0,
+        "history_sd_kd_difference_last10": 5.07937,
+        "history_mean_adr_last10": 78.77,
+        "history_mean_kast_pct_last10": 70.67
+      }
+    },
+    "ZywOo": {
+      "team": "Team Vitality",
+      "latest_map_date": "2026-10-31",
+      "stats": {
+        "history_positive_rate_last10": 0.6,
+        "history_mean_kd_difference_last10": 1.5,
+        "history_sd_kd_difference_last10": 5.481788,
+        "history_mean_adr_last10": 81.06,
+        "history_mean_kast_pct_last10": 72.46
+      }
+    },
+    "apEX": {
+      "team": "Team Vitality",
+      "latest_map_date": "2026-10-11",
+      "stats": {
+        "history_positive_rate_last10": 0.4,
+        "history_mean_kd_difference_last10": -1.8,
+        "history_sd_kd_difference_last10": 4.093898,
+        "history_mean_adr_last10": 69.56,
+        "history_mean_kast_pct_last10": 71.89
+      }
+    },
+    "b1t": {
+      "team": "Natus Vincere",
+      "latest_map_date": "2026-11-07",
+      "stats": {
+        "history_positive_rate_last10": 0.6,
+        "history_mean_kd_difference_last10": 2.9,
+        "history_sd_kd_difference_last10": 6.609841,
+        "history_mean_adr_last10": 74.08,
+        "history_mean_kast_pct_last10": 76.23
+      }
+    },
+    "donk": {
+      "team": "Team Spirit",
+      "latest_map_date": "2026-10-28",
+      "stats": {
+        "history_positive_rate_last10": 0.6,
+        "history_mean_kd_difference_last10": 3.3,
+        "history_sd_kd_difference_last10": 7.590125,
+        "history_mean_adr_last10": 86.93,
+        "history_mean_kast_pct_last10": 77.13
+      }
+    },
+    "flameZ": {
+      "team": "Team Vitality",
+      "latest_map_date": "2026-10-31",
+      "stats": {
+        "history_positive_rate_last10": 0.5,
+        "history_mean_kd_difference_last10": -0.9,
+        "history_sd_kd_difference_last10": 5.127377,
+        "history_mean_adr_last10": 77.23,
+        "history_mean_kast_pct_last10": 70.48
+      }
+    },
+    "iM": {
+      "team": "Natus Vincere",
+      "latest_map_date": "2026-11-07",
+      "stats": {
+        "history_positive_rate_last10": 0.5,
+        "history_mean_kd_difference_last10": -1.7,
+        "history_sd_kd_difference_last10": 4.33705,
+        "history_mean_adr_last10": 63.55,
+        "history_mean_kast_pct_last10": 74.7
+      }
+    },
+    "karrigan": {
+      "team": "Team Falcons",
+      "latest_map_date": "2026-11-04",
+      "stats": {
+        "history_positive_rate_last10": 0.0,
+        "history_mean_kd_difference_last10": -6.1,
+        "history_sd_kd_difference_last10": 4.614109,
+        "history_mean_adr_last10": 54.23,
+        "history_mean_kast_pct_last10": 66.54
+      }
+    },
+    "kyousuke": {
+      "team": "Team Falcons",
+      "latest_map_date": "2026-11-04",
+      "stats": {
+        "history_positive_rate_last10": 0.8,
+        "history_mean_kd_difference_last10": 3.0,
+        "history_sd_kd_difference_last10": 7.0,
+        "history_mean_adr_last10": 92.82,
+        "history_mean_kast_pct_last10": 75.45
+      }
+    },
+    "m0NESY": {
+      "team": "Team Falcons",
+      "latest_map_date": "2026-11-04",
+      "stats": {
+        "history_positive_rate_last10": 0.6,
+        "history_mean_kd_difference_last10": 3.1,
+        "history_sd_kd_difference_last10": 4.134005,
+        "history_mean_adr_last10": 73.5,
+        "history_mean_kast_pct_last10": 71.13
+      }
+    },
+    "magixx": {
+      "team": "Team Spirit",
+      "latest_map_date": "2026-10-28",
+      "stats": {
+        "history_positive_rate_last10": 0.4,
+        "history_mean_kd_difference_last10": -2.4,
+        "history_sd_kd_difference_last10": 6.468385,
+        "history_mean_adr_last10": 66.18,
+        "history_mean_kast_pct_last10": 71.26
+      }
+    },
+    "makazze": {
+      "team": "Natus Vincere",
+      "latest_map_date": "2026-11-07",
+      "stats": {
+        "history_positive_rate_last10": 0.3,
+        "history_mean_kd_difference_last10": -2.3,
+        "history_sd_kd_difference_last10": 3.377869,
+        "history_mean_adr_last10": 71.14,
+        "history_mean_kast_pct_last10": 71.89
+      }
+    },
+    "mezii": {
+      "team": "Team Vitality",
+      "latest_map_date": "2026-10-31",
+      "stats": {
+        "history_positive_rate_last10": 0.5,
+        "history_mean_kd_difference_last10": -1.8,
+        "history_sd_kd_difference_last10": 7.573638,
+        "history_mean_adr_last10": 74.77,
+        "history_mean_kast_pct_last10": 71.12
+      }
+    },
+    "molodoy": {
+      "team": "FURIA Esports",
+      "latest_map_date": "2026-11-06",
+      "stats": {
+        "history_positive_rate_last10": 0.8,
+        "history_mean_kd_difference_last10": 4.1,
+        "history_sd_kd_difference_last10": 5.557877,
+        "history_mean_adr_last10": 74.94,
+        "history_mean_kast_pct_last10": 70.78
+      }
+    },
+    "ropz": {
+      "team": "Team Vitality",
+      "latest_map_date": "2026-10-31",
+      "stats": {
+        "history_positive_rate_last10": 0.7,
+        "history_mean_kd_difference_last10": 1.5,
+        "history_sd_kd_difference_last10": 4.477723,
+        "history_mean_adr_last10": 66.88,
+        "history_mean_kast_pct_last10": 71.95
+      }
+    },
+    "sh1ro": {
+      "team": "Team Spirit",
+      "latest_map_date": "2026-10-28",
+      "stats": {
+        "history_positive_rate_last10": 0.6,
+        "history_mean_kd_difference_last10": 1.9,
+        "history_sd_kd_difference_last10": 7.049113,
+        "history_mean_adr_last10": 71.64,
+        "history_mean_kast_pct_last10": 70.29
+      }
+    },
+    "tN1R": {
+      "team": "Team Spirit",
+      "latest_map_date": "2026-10-28",
+      "stats": {
+        "history_positive_rate_last10": 0.4,
+        "history_mean_kd_difference_last10": -1.1,
+        "history_sd_kd_difference_last10": 4.635731,
+        "history_mean_adr_last10": 65.74,
+        "history_mean_kast_pct_last10": 70.4
+      }
+    },
+    "torzsi": {
+      "team": "MOUZ",
+      "latest_map_date": "2026-11-07",
+      "stats": {
+        "history_positive_rate_last10": 0.9,
+        "history_mean_kd_difference_last10": 6.4,
+        "history_sd_kd_difference_last10": 3.929377,
+        "history_mean_adr_last10": 68.34,
+        "history_mean_kast_pct_last10": 79.55
+      }
+    },
+    "w0nderful": {
+      "team": "Natus Vincere",
+      "latest_map_date": "2026-11-07",
+      "stats": {
+        "history_positive_rate_last10": 0.9,
+        "history_mean_kd_difference_last10": 8.5,
+        "history_sd_kd_difference_last10": 5.937171,
+        "history_mean_adr_last10": 90.71,
+        "history_mean_kast_pct_last10": 82.57
+      }
+    },
+    "xelex": {
+      "team": "MOUZ",
+      "latest_map_date": "2026-11-07",
+      "stats": {
+        "history_positive_rate_last10": 0.7,
+        "history_mean_kd_difference_last10": 3.3,
+        "history_sd_kd_difference_last10": 5.330103,
+        "history_mean_adr_last10": 85.25,
+        "history_mean_kast_pct_last10": 78.11
+      }
+    },
+    "xertioN": {
+      "team": "MOUZ",
+      "latest_map_date": "2026-11-07",
+      "stats": {
+        "history_positive_rate_last10": 0.6,
+        "history_mean_kd_difference_last10": 2.3,
+        "history_sd_kd_difference_last10": 5.001,
+        "history_mean_adr_last10": 84.09,
+        "history_mean_kast_pct_last10": 76.17
+      }
+    },
+    "yuurih": {
+      "team": "FURIA Esports",
+      "latest_map_date": "2026-11-06",
+      "stats": {
+        "history_positive_rate_last10": 0.4,
+        "history_mean_kd_difference_last10": -0.8,
+        "history_sd_kd_difference_last10": 5.015974,
+        "history_mean_adr_last10": 66.45,
+        "history_mean_kast_pct_last10": 71.43
+      }
+    },
+    "zont1x": {
+      "team": "Team Spirit",
+      "latest_map_date": "2026-10-28",
+      "stats": {
+        "history_positive_rate_last10": 0.5,
+        "history_mean_kd_difference_last10": -0.9,
+        "history_sd_kd_difference_last10": 5.521775,
+        "history_mean_adr_last10": 73.58,
+        "history_mean_kast_pct_last10": 72.12
+      }
+    }
+  }
+}

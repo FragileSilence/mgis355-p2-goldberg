@@ -10,3 +10,4 @@ The source is Maxim (ektarr)'s [Counter-Strike Pro Matches](https://www.kaggle.c
 
 Each target is reconstructed from the map kills and deaths. The historical features summarize the last ten prior available maps, using an earlier UTC date than the current series. Some professional matches are missing from the source, so this history reflects available records.
 
+The app's player_profiles.json is a separate dated UI preset file using 30 public professional player handles, their last recorded teams, and summaries of ten available prior maps. This derivative uses the same source and license. The dated profiles are for form entry and display.

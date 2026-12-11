@@ -35,15 +35,43 @@ HISTORY_INPUTS = {
 def load_assets():
     model = joblib.load(ROOT / "model.joblib")
     report = json.loads((ROOT / "evaluation.json").read_text(encoding="utf-8"))
-    return model, report
+    players = json.loads((ROOT / "player_profiles.json").read_text(encoding="utf-8"))
+    return model, report, players
 
 
-def prediction_view(model, report):
+def prediction_view(model, report, player_data):
     left, right = st.columns([1.35, 1], gap="large")
     categories = report["categorical_values"]
     bounds = report["numeric_ranges"]
+    profiles = player_data["profiles"]
+    names = sorted(profiles, key=str.casefold)
+    manual = "Manual entry"
+    choices = [*names, manual]
+
     with left:
+        player_choice = st.selectbox("Player", choices, index=choices.index("donk"), key="player_choice")
+        profile = profiles.get(player_choice)
+        player_changed = st.session_state.get("active_profile") != player_choice
+        if player_changed:
+            st.session_state.active_profile = player_choice
+            st.session_state.player_name = ""
+            st.session_state.player_team = profile["team"] if profile else ""
+            st.session_state.history_games = round(profile["stats"][HISTORY_RATE] * 10) if profile else 7
+            for feature, (_label, default, _step, _help) in HISTORY_INPUTS.items():
+                st.session_state[feature] = profile["stats"][feature] if profile else default
+        if profile:
+            st.caption(f"Last recorded map: {profile['latest_map_date']}. Presets are based on matches through {player_data['data_through']}.")
+
         with st.form("forecast"):
+            if player_choice == manual:
+                player = st.text_input("Player name or handle", key="player_name", max_chars=60).strip()
+            else:
+                player = player_choice
+            team = st.text_input(
+                "Player's team", key="player_team", max_chars=60,
+                help="Prefilled with the selected player's last recorded team. You can update this label.",
+            ).strip()
+
             st.subheader("Match context")
             map_col, opponent_col, series_col = st.columns([1, 1.35, 0.8])
             with map_col:
@@ -54,49 +82,53 @@ def prediction_view(model, report):
                 best_of = st.selectbox("Best of", categories["best_of"], index=categories["best_of"].index(3))
 
             st.subheader("Player's last 10 maps")
-            st.caption("Use completed maps from before the series date. The initial values are an example.")
-            qualifying_maps = st.slider("Maps with at least as many kills as deaths", 0, 10, value=7)
+            st.caption("Use completed maps from before the series date. Update the stats for a different date if needed.")
+            qualifying_maps = st.slider("Maps with at least as many kills as deaths", 0, 10, key="history_games")
             stats = {}
             first, second = st.columns(2)
-            for index, (feature, (label, default, step, help_text)) in enumerate(HISTORY_INPUTS.items()):
+            for index, (feature, (label, _default, step, help_text)) in enumerate(HISTORY_INPUTS.items()):
                 low, high = bounds[feature]
                 with (first if index % 2 == 0 else second):
                     stats[feature] = st.number_input(
                         label, min_value=float(low), max_value=float(high),
-                        value=default, step=step, format="%.2f", help=help_text,
+                        step=step, format="%.2f", help=help_text, key=feature,
                     )
             submitted = st.form_submit_button("Estimate outcome", type="primary")
+            st.caption("Select Estimate outcome after changing the matchup or stats.")
 
-    if submitted or "forecast_result" not in st.session_state:
+    if submitted or player_changed or "forecast_result" not in st.session_state:
         inputs = {
             "map": game_map, "opponent": opponent, "best_of": best_of,
             HISTORY_RATE: qualifying_maps / 10, **stats,
         }
         row = pd.DataFrame([inputs], columns=report["features"])
         st.session_state.forecast_result = {
-            "inputs": inputs,
+            "inputs": inputs, "player": player, "team": team,
             "probability": float(model.predict_proba(row)[0, 1]),
         }
 
     result = st.session_state.forecast_result
     case, probability = result["inputs"], result["probability"]
+    player = result["player"] or "Selected player"
     cutoff = report["selected_threshold"]
     recent_cutoff = report["recent_form_threshold"]
     recent = case[HISTORY_RATE]
     with right:
         with st.container(border=True):
             st.subheader("Desk recommendation")
+            summary = " | ".join(value for value in (player, result["team"]) if value)
+            st.text(summary)
             st.metric("Estimated chance of even or positive K/D", f"{probability:.1%}")
             if probability >= cutoff:
                 st.success("Make the prediction")
-                st.write("“I think this player finishes with at least as many kills as deaths.”")
+                st.text(f"I think {player} finishes with at least as many kills as deaths.")
             else:
                 st.info("Skip the prediction")
-                st.write("Keep the player's final K/D open and cover another talking point.")
+                st.write("Leave the final K/D open and cover another talking point.")
             st.caption(f"{case['map']} vs. {case['opponent']} · Best of {case['best_of']} · {cutoff:.0%} cutoff")
         with st.container(border=True):
             st.subheader("Recent-form comparison")
-            st.write(f"The player finished even or positive in {round(recent * 10)} of their last 10 maps.")
+            st.text(f"{player} finished even or positive in {round(recent * 10)} of their last 10 maps.")
             action = "Make the prediction" if recent >= recent_cutoff else "Skip the prediction"
             st.write(f"**{action}** with the recent-form rule ({recent_cutoff:.0%} cutoff).")
             if (recent >= recent_cutoff) != (probability >= cutoff):
@@ -188,11 +220,11 @@ def main():
     st.set_page_config(page_title="CS2 Desk Forecast", layout="wide")
     st.title("CS2 Desk Forecast")
     st.write("For pre-match broadcast analysts deciding whether to predict that a player will finish even or positive on a specific map.")
-    model, report = load_assets()
+    model, report, players = load_assets()
 
     predict_tab, results_tab, limits_tab = st.tabs(["Make a prediction", "Test results", "When to trust it"])
     with predict_tab:
-        prediction_view(model, report)
+        prediction_view(model, report, players)
     with results_tab:
         test_view(report)
     with limits_tab:
@@ -201,5 +233,6 @@ def main():
 
 if __name__ == "__main__":
     main()
+
 
 
