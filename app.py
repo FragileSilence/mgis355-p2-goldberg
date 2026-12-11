@@ -10,6 +10,7 @@ import streamlit as st
 
 
 ROOT = Path(__file__).resolve().parent
+ASSET_NAMES = ("model.joblib", "evaluation.json", "player_profiles.json")
 HISTORY_RATE = "history_positive_rate_last10"
 HISTORY_INPUTS = {
     "history_mean_kd_difference_last10": (
@@ -32,10 +33,11 @@ HISTORY_INPUTS = {
 
 
 @st.cache_resource
-def load_assets():
-    model = joblib.load(ROOT / "model.joblib")
-    report = json.loads((ROOT / "evaluation.json").read_text(encoding="utf-8"))
-    players = json.loads((ROOT / "player_profiles.json").read_text(encoding="utf-8"))
+def load_assets(asset_versions):
+    model_path, report_path, players_path = (path for path, _mtime in asset_versions)
+    model = joblib.load(model_path)
+    report = json.loads(report_path.read_text(encoding="utf-8"))
+    players = json.loads(players_path.read_text(encoding="utf-8"))
     return model, report, players
 
 
@@ -225,7 +227,9 @@ def main():
     st.set_page_config(page_title="CS2 Desk Forecast", layout="wide")
     st.title("CS2 Desk Forecast")
     st.write("For pre-match broadcast analysts deciding whether to predict that a player will finish even or positive on a specific map.")
-    model, report, players = load_assets()
+    asset_paths = [ROOT / name for name in ASSET_NAMES]
+    asset_versions = tuple((path, path.stat().st_mtime_ns) for path in asset_paths)
+    model, report, players = load_assets(asset_versions)
 
     predict_tab, results_tab, limits_tab = st.tabs(["Make a prediction", "Test results", "When to trust it"])
     with predict_tab:
