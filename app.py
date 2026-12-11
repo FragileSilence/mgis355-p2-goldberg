@@ -1,7 +1,9 @@
 from __future__ import annotations
 
 import json
+from datetime import date
 from pathlib import Path
+from statistics import mean, pstdev
 
 import joblib
 import numpy as np
@@ -11,27 +13,9 @@ import streamlit as st
 
 ROOT = Path(__file__).resolve().parent
 ASSET_NAMES = ("model.joblib", "evaluation.json", "player_profiles.json")
+DEMO_DATE = date(2026, 12, 6)
+FIRST_FORECAST_DATE = date(2026, 9, 16)
 HISTORY_RATE = "history_positive_rate_last10"
-HISTORY_INPUTS = {
-    "history_mean_kd_difference_last10": (
-        "Average kills minus deaths", 4.5, 0.10,
-        "Subtract deaths from kills on each of the last 10 completed maps, then take the average.",
-    ),
-    "history_sd_kd_difference_last10": (
-        "Standard deviation of kills minus deaths", 5.20, 0.01,
-        "Use the population standard deviation of the 10 map-level kills-minus-deaths values.",
-    ),
-    "history_mean_adr_last10": (
-        "Average damage per round (ADR)", 84.60, 0.10,
-        "Take the average of the player's 10 map-level ADR values.",
-    ),
-    "history_mean_kast_pct_last10": (
-        "Average KAST (%)", 73.40, 0.10,
-        "Average the 10 map-level KAST percentages. For example, enter 73.40 for 73.4%.",
-    ),
-}
-
-
 @st.cache_resource
 def load_assets(asset_versions):
     model_path, report_path, players_path = (path for path, _mtime in asset_versions)
@@ -41,104 +25,144 @@ def load_assets(asset_versions):
     return model, report, players
 
 
-def prediction_view(model, report, player_data):
-    left, right = st.columns([1.35, 1], gap="large")
+def last_maps(records, cutoff, opponent=None):
+    return [
+        row for row in records
+        if row["date"] < cutoff and (opponent is None or row["opponent"] == opponent)
+    ][-10:]
+
+
+def player_form(maps):
+    difference = [row["kills"] - row["deaths"] for row in maps]
+    adr = [row["adr"] for row in maps if row["adr"] is not None]
+    kast = [row["kast"] for row in maps if row["kast"] is not None]
+    if len(maps) != 10 or not adr or not kast:
+        return None
+    return {
+        HISTORY_RATE: sum(value >= 0 for value in difference) / 10,
+        "history_mean_kd_difference_last10": round(mean(difference), 6),
+        "history_sd_kd_difference_last10": round(pstdev(difference), 6),
+        "history_mean_adr_last10": round(mean(adr), 6),
+        "history_mean_kast_pct_last10": round(mean(kast), 6),
+    }
+
+
+def short_date(value):
+    return date.fromisoformat(value).strftime("%b %d, %Y").replace(" 0", " ")
+
+
+def prediction_view(model, report, history):
     categories = report["categorical_values"]
-    bounds = report["numeric_ranges"]
-    profiles = player_data["profiles"]
-    names = sorted(profiles, key=str.casefold)
-    known_handles = {name.casefold(): name for name in categories["player"]}
-    manual = "Manual entry"
-    choices = [*names, manual]
+    form, result = st.columns([1.12, 1], gap="large")
+    with form:
+        st.subheader("Match setup")
+        day = st.date_input(
+            "Matchup date (UTC)", value=DEMO_DATE, min_value=date.fromisoformat(history["data_from"]),
+            help="All form calculations use maps from dates before this day.",
+        )
+        player = st.selectbox("Player", categories["player"], index=categories["player"].index("donk"))
+        left, right = st.columns(2)
+        with left:
+            opponent = st.selectbox("Opponent", categories["opponent"], index=categories["opponent"].index("MOUZ"))
+        with right:
+            game_map = st.selectbox("Map", categories["map"], index=categories["map"].index("Mirage"))
+        best_of = st.selectbox("Series format", categories["best_of"], index=categories["best_of"].index(3),
+                               format_func=lambda size: f"Best of {size}")
 
-    with left:
-        player_choice = st.selectbox("Player", choices, index=choices.index("donk"), key="player_choice")
-        profile = profiles.get(player_choice)
-        player_changed = st.session_state.get("active_profile") != player_choice
-        if player_changed:
-            st.session_state.active_profile = player_choice
-            st.session_state.player_name = ""
-            st.session_state.player_team = profile["team"] if profile else ""
-            st.session_state.history_games = round(profile["stats"][HISTORY_RATE] * 10) if profile else 7
-            for feature, (_label, default, _step, _help) in HISTORY_INPUTS.items():
-                st.session_state[feature] = profile["stats"][feature] if profile else default
-        if profile:
-            st.caption(f"Last recorded map: {profile['latest_map_date']}. Presets are based on matches through {player_data['data_through']}.")
+    cutoff = day.isoformat()
+    records = history["players"][player]
+    player_maps = last_maps(records, cutoff)
+    team_maps = last_maps(history["teams"][opponent], cutoff)
+    head_to_head = last_maps(records, cutoff, opponent=opponent)
+    stats = player_form(player_maps)
+    team = player_maps[-1]["team"] if player_maps else None
 
-        with st.form("forecast"):
-            if player_choice == manual:
-                player = st.text_input("Player name or handle", key="player_name", max_chars=60).strip()
+    with result:
+        st.subheader("Desk forecast")
+        if team:
+            st.text(f"{player} | {team}")
+        st.caption(f"{game_map} vs. {opponent} · Best of {best_of} · {short_date(cutoff)}")
+        st.caption(f"Source data through {short_date(history['data_through'])}.")
+        if day > date.fromisoformat(history["data_through"]):
+            st.info("Using the pre-event data snapshot. This estimate uses the most recent records in the dataset.")
+        if day < FIRST_FORECAST_DATE:
+            st.info("Historical view. Forecasts start September 16, 2026, after model training and validation.")
+        elif team == opponent:
+            st.warning(f"Choose an opponent other than {team}, the player's last recorded team before this date.")
+        elif len(player_maps) < 10:
+            st.info(f"{player} has {len(player_maps)} recorded maps before this date. A forecast needs 10.")
+        elif stats is None:
+            st.info("The selected maps need recorded ADR and KAST to calculate a forecast.")
+        else:
+            outside = [feature for feature, value in stats.items()
+                       if not report["numeric_ranges"][feature][0] <= value <= report["numeric_ranges"][feature][1]]
+            if outside:
+                st.info("This historical window has statistics outside the model's training ranges.")
             else:
-                player = player_choice
-            team = st.text_input(
-                "Player's team", key="player_team", max_chars=60,
-                help="Prefilled with the selected player's last recorded team. You can update this label.",
-            ).strip()
+                features = {"player": player, "map": game_map, "opponent": opponent, "best_of": best_of, **stats}
+                inputs = pd.DataFrame([features], columns=report["features"])
+                probability = float(model.predict_proba(inputs)[0, 1])
+                threshold = report["selected_threshold"]
+                st.metric("Chance of even or positive K/D", f"{probability:.1%}")
+                if probability >= threshold:
+                    st.success(f"Make the prediction · {threshold:.0%} cutoff")
+                else:
+                    st.info(f"Skip the prediction · {threshold:.0%} cutoff")
+                st.caption("Even or positive means at least as many kills as deaths on this map.")
+        if (day, player, opponent, game_map, best_of) == (DEMO_DATE, "donk", "MOUZ", "Mirage", 3):
+            with st.expander("Actual result · Stage 3 demo"):
+                st.write("Donk finished 21–7 in Spirit’s 13–2 win on Mirage.")
+                st.markdown("[HLTV match results](https://www.hltv.org/matches/2400788/mouz-vs-spirit-pgl-major-singapore-2026)")
 
-            st.subheader("Match context")
-            map_col, opponent_col, series_col = st.columns([1, 1.35, 0.8])
-            with map_col:
-                game_map = st.selectbox("Map", categories["map"], index=categories["map"].index("Mirage"))
-            with opponent_col:
-                opponent = st.selectbox("Opponent", categories["opponent"], index=categories["opponent"].index("MOUZ"))
-            with series_col:
-                best_of = st.selectbox("Best of", categories["best_of"], index=categories["best_of"].index(3))
+    st.subheader("Form before the matchup")
+    recent, opposition, head = st.columns(3)
+    with recent:
+        st.markdown(f"**{player} · recent maps**")
+        if player_maps:
+            positives = sum(row["kills"] >= row["deaths"] for row in player_maps)
+            st.metric("Even or positive", f"{positives} of {len(player_maps)}")
+            st.caption(f"Last recorded map: {short_date(player_maps[-1]['date'])}")
+            if len(player_maps) == 10:
+                baseline = "make the prediction" if positives / 10 >= report["recent_form_threshold"] else "skip the prediction"
+                st.caption(f"Recent-form rule: {baseline}.")
+        else:
+            st.write("No recorded player maps before this day.")
+    with opposition:
+        st.markdown(f"**{opponent} · recent team maps**")
+        if team_maps:
+            margins = [row["rounds_for"] - row["rounds_against"] for row in team_maps]
+            st.metric("Team map wins", f"{sum(value > 0 for value in margins)} of {len(team_maps)}")
+            st.caption(f"Last recorded map: {short_date(team_maps[-1]['date'])} · {mean(margins):+.1f} avg. round margin")
+        else:
+            st.write("No recorded team maps before this day.")
+    with head:
+        st.markdown(f"**{player} vs. {opponent}**")
+        if head_to_head:
+            positives = sum(row["kills"] >= row["deaths"] for row in head_to_head)
+            st.metric("Head-to-head even or positive", f"{positives} of {len(head_to_head)}")
+            st.caption(f"Last meeting: {short_date(head_to_head[-1]['date'])} · Up to 10 maps across all map names")
+        else:
+            st.write("No recorded head-to-head maps before this day.")
 
-            st.subheader("Player's last 10 maps")
-            st.caption("Use completed maps from before the series date. Update the stats for a different date if needed.")
-            qualifying_maps = st.slider("Maps with at least as many kills as deaths", 0, 10, key="history_games")
-            stats = {}
-            first, second = st.columns(2)
-            for index, (feature, (label, _default, step, help_text)) in enumerate(HISTORY_INPUTS.items()):
-                low, high = bounds[feature]
-                with (first if index % 2 == 0 else second):
-                    stats[feature] = st.number_input(
-                        label, min_value=float(low), max_value=float(high),
-                        step=step, format="%.2f", help=help_text, key=feature,
-                    )
-            submitted = st.form_submit_button("Estimate outcome", type="primary")
-            st.caption("Select Estimate outcome after changing the matchup or stats.")
-
-    if submitted or player_changed or "forecast_result" not in st.session_state:
-        player_feature = known_handles.get(player.casefold(), "")
-        inputs = {
-            "player": player_feature, "map": game_map, "opponent": opponent, "best_of": best_of,
-            HISTORY_RATE: qualifying_maps / 10, **stats,
-        }
-        row = pd.DataFrame([inputs], columns=report["features"])
-        st.session_state.forecast_result = {
-            "inputs": inputs, "player": player, "team": team,
-            "probability": float(model.predict_proba(row)[0, 1]),
-        }
-
-    result = st.session_state.forecast_result
-    case, probability = result["inputs"], result["probability"]
-    player = result["player"] or "Selected player"
-    cutoff = report["selected_threshold"]
-    recent_cutoff = report["recent_form_threshold"]
-    recent = case[HISTORY_RATE]
-    with right:
-        with st.container(border=True):
-            st.subheader("Desk recommendation")
-            summary = " | ".join(value for value in (player, result["team"]) if value)
-            st.text(summary)
-            if not case["player"]:
-                st.caption("No matching training handle. The estimate uses matchup and recent stats.")
-            st.metric("Estimated chance of even or positive K/D", f"{probability:.1%}")
-            if probability >= cutoff:
-                st.success("Make the prediction")
-                st.text(f"I think {player} finishes with at least as many kills as deaths.")
-            else:
-                st.info("Skip the prediction")
-                st.write("Leave the final K/D open and cover another talking point.")
-            st.caption(f"{case['map']} vs. {case['opponent']} · Best of {case['best_of']} · {cutoff:.0%} cutoff")
-        with st.container(border=True):
-            st.subheader("Recent-form comparison")
-            st.text(f"{player} finished even or positive in {round(recent * 10)} of their last 10 maps.")
-            action = "Make the prediction" if recent >= recent_cutoff else "Skip the prediction"
-            st.write(f"**{action}** with the recent-form rule ({recent_cutoff:.0%} cutoff).")
-            if (recent >= recent_cutoff) != (probability >= cutoff):
-                st.caption("The model and the recent-form rule disagree for this scenario.")
+    with st.expander("See the maps behind these numbers"):
+        if player_maps:
+            st.markdown(f"**{player} · recent maps**")
+            st.dataframe(pd.DataFrame(reversed(player_maps)), hide_index=True)
+        if stats is not None:
+            st.markdown("**Player form inputs used by the model**")
+            st.write(
+                f"{stats[HISTORY_RATE]:.0%} even or positive · "
+                f"{stats['history_mean_kd_difference_last10']:+.2f} avg. K–D · "
+                f"{stats['history_sd_kd_difference_last10']:.2f} K–D standard deviation · "
+                f"{stats['history_mean_adr_last10']:.2f} ADR · "
+                f"{stats['history_mean_kast_pct_last10']:.2f}% KAST"
+            )
+        if team_maps:
+            st.markdown(f"**{opponent} · recent team maps**")
+            st.dataframe(pd.DataFrame(reversed(team_maps)), hide_index=True)
+        if head_to_head:
+            st.markdown("**Player vs. opponent · recent meetings**")
+            st.dataframe(pd.DataFrame(reversed(head_to_head)), hide_index=True)
 
 
 def test_view(report):
@@ -199,7 +223,7 @@ def test_view(report):
 
 def limits_view(report):
     st.subheader("When to use it")
-    st.write("Use this as a talking point for a pre-match CS2 desk after the map veto. Enter statistics from the player's last 10 completed maps from before the series date.")
+    st.write("Use this as a talking point after the map veto. Choose the matchup date and review the source cutoff, the player's available maps, and the opponent's form. Team form and head-to-head summarize past results.")
     worst = report["worst_map"]
     st.write(
         f"**Weakest map in the test sample: {worst['map']}.** "
@@ -217,16 +241,16 @@ def limits_view(report):
         st.write(f"Opponents: {len(report['categorical_values']['opponent'])} teams in the selection menu.")
         st.write("Even or positive maps in the history: 0 to 10.")
         bound_rows = []
-        for feature, (label, *_unused) in HISTORY_INPUTS.items():
+        for feature, (low, high) in report["numeric_ranges"].items():
             low, high = report["numeric_ranges"][feature]
-            bound_rows.append({"Historical input": label, "Min": f"{low:.2f}", "Max": f"{high:.2f}"})
+            bound_rows.append({"Historical input": feature.removeprefix("history_").removesuffix("_last10").replace("_", " "), "Min": f"{low:.2f}", "Max": f"{high:.2f}"})
         st.dataframe(pd.DataFrame(bound_rows), hide_index=True)
 
 
 def main():
-    st.set_page_config(page_title="CS2 Desk Forecast", layout="wide")
-    st.title("CS2 Desk Forecast")
-    st.write("For pre-match broadcast analysts deciding whether to predict that a player will finish even or positive on a specific map.")
+    st.set_page_config(page_title="Singapore Major Desk Forecast", layout="wide")
+    st.title("Singapore Major Desk Forecast")
+    st.write("For a CS2 broadcast analyst deciding whether to predict that a player will finish even or positive on one map.")
     asset_paths = [ROOT / name for name in ASSET_NAMES]
     asset_versions = tuple((path, path.stat().st_mtime_ns) for path in asset_paths)
     model, report, players = load_assets(asset_versions)
@@ -242,6 +266,7 @@ def main():
 
 if __name__ == "__main__":
     main()
+
 
 
 

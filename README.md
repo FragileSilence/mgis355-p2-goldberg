@@ -1,30 +1,25 @@
-# CS2 Desk Forecast
+# Singapore Major Desk Forecast
 
-A pre-match Streamlit tool that helps a CS2 broadcast analyst decide whether to predict that one player finishes one map with at least as many kills as deaths.
+A Streamlit tool for CS2 broadcast analysts to decide whether to predict that a player finishes a selected map with at least as many kills as deaths.
 
-[Live Streamlit app](https://mgis355-p2-goldberg-p9sv4zqcbxfxk7ftm7qqms.streamlit.app/)
+- [Live Streamlit app](https://mgis355-p2-goldberg-p9sv4zqcbxfxk7ftm7qqms.streamlit.app/)
+- [GitHub repository](https://github.com/FragileSilence/mgis355-p2-goldberg)
+- Defense video link to be added after recording.
 
-## Run locally
+## Demo
 
-Use Python 3.12. In the extracted project folder, install the dependencies and launch the app.
+Open **Make a prediction**. The defaults recreate donk on Mirage against MOUZ in the December 6, 2026 Stage 3 best-of-three. The app uses records before the selected UTC day. It shows the player's recent form, the opponent's independently counted team-map form, and the player's head-to-head record. Expand **Actual result** after showing the model output. The source ends November 7, so the example uses pre-Major form. [HLTV match results](https://www.hltv.org/matches/2400788/mouz-vs-spirit-pgl-major-singapore-2026)
+
+A probability of 54% or higher suggests making the on-air prediction. Opponent recent team form and head-to-head provide context. The forest uses the opponent name, map, series format, player handle, and the player's five recent-form statistics. **Test results** compares the model and the recent-form baseline on 1,294 held-out player-map rows and lets you replay the threshold. **When to trust it** describes coverage, input limits, and the weakest map in the test.
+
+## Reproduce locally
+
+Use Python 3.12. From the project directory:
 
 ~~~shell
 python -m pip install -r requirements.txt
 python -m streamlit run app.py
 ~~~
 
-Open the URL printed in the terminal. The app loads the saved model and evaluation results.
+Run model.ipynb top to bottom using the packages in requirements-model.txt to regenerate model.joblib and evaluation.json from data/cs2_player_maps.csv. The app reads the saved outputs and the included player_profiles.json. The dated lookup can be regenerated with python build_history.py <original-kaggle-archive.zip>.
 
-## Try an example
-
-On **Make a prediction**, choose a player such as donk, ZywOo, or m0NESY. The app fills in their recorded team and last ten available maps as of the displayed date. Select a matchup and choose **Estimate outcome**. The model uses all 30 public player handles as an input. The dated presets can be edited for a different match date. **Manual entry** supports other players. **Test results** shows the recent-form comparison and replays the test data as you move the cutoff. **When to trust it** shows the training ranges and weakest eligible map.
-
-## Reproduce the model
-
-Open and run model.ipynb from the project folder. It reads data/cs2_player_maps.csv and builds model.joblib and evaluation.json. The notebook kernel requires ipykernel, listed in requirements-model.txt.
-
-## Deploy
-
-Upload the project files with their folder structure intact to the GitHub repository used for the class. Set app.py as the entry point in Streamlit Community Cloud and select Python 3.12. Add the video link here once available.
-
-[Streamlit Community Cloud deployment guide](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/deploy)
